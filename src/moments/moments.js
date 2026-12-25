@@ -8,6 +8,7 @@ const searchEl = document.getElementById("search");
 const searchClearEl = document.getElementById("searchClear");
 const exportEl = document.getElementById("export");
 const randomEl = document.getElementById("random");
+const unlabeledEl = document.getElementById("unlabeled");
 const importEl = document.getElementById("import");
 const importFileEl = document.getElementById("importFile");
 const statusEl = document.getElementById("status");
@@ -20,6 +21,8 @@ let allMoments = [];
 let query = "";
 let editingId = null;
 let currentPage = 1;
+// Not persisted: always starts off on a fresh page load.
+let unlabeledOnly = false;
 
 // ---------- helpers ----------
 function formatTime(totalSeconds) {
@@ -78,9 +81,13 @@ async function persist() {
   await browser.storage.local.set({ moments: allMoments });
 }
 
+function hasNote(m) {
+  return (m.note || "").trim() !== "";
+}
+
 function filtered() {
   const q = query.trim().toLowerCase();
-  const items = q
+  let items = q
     ? allMoments.filter(
         (m) =>
           (m.note || "").toLowerCase().includes(q) ||
@@ -88,6 +95,7 @@ function filtered() {
           (m.channelName || "").toLowerCase().includes(q),
       )
     : allMoments.slice();
+  if (unlabeledOnly) items = items.filter((m) => !hasNote(m));
   items.sort((a, b) => b.savedAt - a.savedAt);
   return items;
 }
@@ -116,12 +124,21 @@ function render() {
   }
   if (items.length === 0) {
     pagerEl.hidden = true;
-    showEmpty(
-      "No matches",
-      el("p", {
-        textContent: "Nothing matches your search. Try different words.",
-      }),
-    );
+    if (unlabeledOnly && query.trim() === "") {
+      showEmpty(
+        "Nothing to label",
+        el("p", { textContent: "Every saved moment already has a label." }),
+      );
+    } else {
+      showEmpty(
+        "No matches",
+        el("p", {
+          textContent: unlabeledOnly
+            ? "No unlabeled moments match your search."
+            : "Nothing matches your search. Try different words.",
+        }),
+      );
+    }
     return;
   }
 
@@ -534,6 +551,13 @@ searchClearEl.addEventListener("click", () => {
   syncSearchClear();
   render();
   searchEl.focus();
+});
+
+unlabeledEl.addEventListener("click", () => {
+  unlabeledOnly = !unlabeledOnly;
+  unlabeledEl.setAttribute("aria-pressed", String(unlabeledOnly));
+  currentPage = 1;
+  render();
 });
 
 pageSizeEl.addEventListener("change", async () => {

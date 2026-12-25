@@ -149,6 +149,12 @@ body {
   border-color: var(--accent);
   color: var(--accent);
 }
+/* Toggle buttons (aria-pressed) show their "on" state in the accent colour. */
+.btn-outline[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .btn-outline:disabled {
   cursor: default;
   opacity: 0.45;
