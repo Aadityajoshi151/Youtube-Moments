@@ -57,6 +57,24 @@ Once installed, the extension icon appears in the toolbar. Click it at any time 
 3. Optionally add a note, then confirm.
 4. Click the extension's toolbar icon to view, search, edit, export, or delete your saved moments.
 
+## Where your data lives
+
+Moments are saved with the browser's extension storage, inside the Firefox
+profile you saved them in. Nothing is uploaded anywhere, and they do not sync
+between profiles or devices.
+
+That also means they are deleted if you:
+
+- use **Clear cookies and site data** while the Moments page is open — the
+  shield icon clears data for whatever site you are currently on, and that page
+  *is* the extension
+- uninstall the extension
+- reset Firefox, or delete the profile
+
+Clearing history, cookies or cache for *websites* does not affect them. If your
+moments matter to you, use **Export JSON** from time to time and keep the file
+somewhere safe.
+
 ## Permissions
 
 - `storage` — used to persist saved moments locally in the browser.
