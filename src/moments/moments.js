@@ -5,6 +5,7 @@ const pagerEl = document.getElementById("pager");
 const emptyEl = document.getElementById("empty");
 const countEl = document.getElementById("count");
 const searchEl = document.getElementById("search");
+const searchClearEl = document.getElementById("searchClear");
 const exportEl = document.getElementById("export");
 const randomEl = document.getElementById("random");
 const importEl = document.getElementById("import");
@@ -514,10 +515,25 @@ listEl.addEventListener("click", async (e) => {
   }
 });
 
+// The clear button is only shown when there is something to clear.
+function syncSearchClear() {
+  searchClearEl.hidden = searchEl.value === "";
+}
+
 searchEl.addEventListener("input", () => {
   query = searchEl.value;
   currentPage = 1;
+  syncSearchClear();
   render();
+});
+
+searchClearEl.addEventListener("click", () => {
+  searchEl.value = "";
+  query = "";
+  currentPage = 1;
+  syncSearchClear();
+  render();
+  searchEl.focus();
 });
 
 pageSizeEl.addEventListener("change", async () => {
@@ -630,4 +646,6 @@ browser.storage.onChanged.addListener((changes, area) => {
 document.getElementById("version").textContent =
   "v" + browser.runtime.getManifest().version;
 
+// Firefox can restore a typed search value on reload; keep the button in step.
+syncSearchClear();
 loadMoments();

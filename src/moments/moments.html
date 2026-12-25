@@ -15,6 +15,10 @@
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
         </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </symbol>
         <symbol id="i-import" viewBox="0 0 24 24">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
@@ -90,6 +94,18 @@
               autocomplete="off"
               spellcheck="false"
             />
+            <button
+              id="searchClear"
+              class="search-clear"
+              type="button"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-close"></use>
+              </svg>
+            </button>
           </span>
           <span class="pagesize-wrap">
             <label for="pageSize" class="pagesize-label">Show</label>
