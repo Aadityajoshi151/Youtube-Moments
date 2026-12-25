@@ -19,6 +19,9 @@
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </symbol>
+        <symbol id="i-filter" viewBox="0 0 24 24">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </symbol>
         <symbol id="i-import" viewBox="0 0 24 24">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
@@ -107,6 +110,18 @@
               </svg>
             </button>
           </span>
+          <button
+            id="unlabeled"
+            class="btn-outline"
+            type="button"
+            aria-pressed="false"
+            title="Show only moments without a label"
+          >
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-filter"></use>
+            </svg>
+            <span>Needs label</span>
+          </button>
           <span class="pagesize-wrap">
             <label for="pageSize" class="pagesize-label">Show</label>
             <select id="pageSize" class="pagesize">
