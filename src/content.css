@@ -1,59 +1,38 @@
-/* Injected "Save moment" button — sits in the YouTube action row */
+/* "Save moment" button, injected into the player's right-hand controls.
+   Styled to match YouTube's own .ytp-button: icon-only, full bar height,
+   white at ~90% opacity, solid on hover. */
 .ytm-save-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  margin-left: 8px;
+  justify-content: center;
+  width: 48px;
+  height: 100%;
+  padding: 0;
   border: none;
-  border-radius: 20px;
-  font-family: "Roboto", "Arial", sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  text-transform: none;
+  background: none;
+  color: #fff;
+  opacity: 0.9;
   cursor: pointer;
-  white-space: nowrap;
-  background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)),
-    rgba(0, 0, 0, 0.05);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 1px rgba(0, 0, 0, 0.05);
-  color: #0f0f0f;
-  transition: background-color 0.15s ease;
+  vertical-align: top;
+  transition:
+    opacity 0.1s ease,
+    color 0.15s ease;
 }
 .ytm-save-btn:hover {
-  background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)),
-    rgba(0, 0, 0, 0.1);
+  opacity: 1;
 }
 .ytm-save-btn:focus-visible {
   outline: 2px solid #ffb84d;
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
-
-/* Dark theme (YouTube sets html[dark]) */
-html[dark] .ytm-save-btn {
-  background: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0)),
-    rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 1px 1px rgba(0, 0, 0, 0.18);
-  color: #f1f1f1;
-}
-html[dark] .ytm-save-btn:hover {
-  background: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0)),
-    rgba(255, 255, 255, 0.2);
-}
-
-.ytm-save-btn--done {
-  background: rgba(255, 184, 77, 0.22) !important;
-  color: #8a5a00;
-}
-html[dark] .ytm-save-btn--done {
-  color: #ffce80;
-}
-
 .ytm-save-btn svg {
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
+}
+
+/* Brief confirmation after a save. */
+.ytm-save-btn--done {
+  color: #ffb84d;
+  opacity: 1;
 }

@@ -1,7 +1,8 @@
 // YouTube Moments — content script
-// Injects a "Save moment" button into the action row below the video.
-// On click: reads current timestamp (no auto-pause), prompts for an optional
-// note, and stores { url, timestamp, title, note, savedAt } in extension storage.
+// Injects a "Save moment" button into the player's right-hand controls, next
+// to autoplay. On click: reads the current timestamp (no auto-pause), prompts
+// for an optional note, and stores
+// { url, timestamp, title, channelName, note, savedAt } in extension storage.
 
 const BTN_ID = "ytm-save-btn";
 const LOG = "[YT Moments]";
@@ -42,82 +43,55 @@ function getChannel() {
   return { name: "", url: "" };
 }
 
-// Prioritized candidate containers. We prefer the visible one inside the
-// watch metadata block (avoids hidden duplicate #top-level-buttons-computed
-// nodes that YouTube keeps elsewhere on the page).
-const ROW_SELECTORS = [
-  "ytd-watch-metadata #top-level-buttons-computed",
-  "ytd-watch-metadata #actions #menu #top-level-buttons-computed",
-  "ytd-watch-metadata #actions-inner #menu",
-  "#top-level-buttons-computed",
-];
+// Scoped to #movie_player so the miniplayer and the inline preview players
+// elsewhere on the site are left alone. Unlike the old watch-metadata row,
+// YouTube keeps no hidden duplicates of this container.
+const CONTROLS_SELECTOR = "#movie_player .ytp-right-controls";
 
-function isVisible(node) {
-  return !!node && node.offsetParent !== null;
-}
-
-function findActionRow() {
-  for (const sel of ROW_SELECTORS) {
-    for (const node of document.querySelectorAll(sel)) {
-      if (isVisible(node)) return node;
-    }
-  }
-  return null;
-}
-
-function findFallbackMount() {
-  return (
-    document.querySelector("ytd-watch-metadata #above-the-fold") ||
-    document.querySelector("ytd-watch-metadata") ||
-    null
-  );
+function findControls() {
+  return document.querySelector(CONTROLS_SELECTOR);
 }
 
 function makeButton() {
   const btn = document.createElement("button");
   btn.id = BTN_ID;
   btn.type = "button";
-  btn.className = "ytm-save-btn";
+  btn.className = "ytm-save-btn ytp-button";
   btn.setAttribute("aria-label", "Save this moment");
+  btn.title = "Save moment";
+  // A bookmark, not the extension's play-triangle logo: inside a video player
+  // a triangle reads as "play".
   btn.innerHTML =
-    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
-    '<path fill="#FFB84D" d="M8 5v14l11-7z"/></svg>' +
-    '<span class="ytm-save-btn__label">Save moment</span>';
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="currentColor" d="M17 3H7a2 2 0 0 0-2 2v16l7-5 7 5V5a2 2 0 0 0-2-2z"/>' +
+    "</svg>";
   btn.addEventListener("click", handleSaveClick);
   return btn;
 }
 
-// Returns true if a button is present (already there or just added).
+// Returns true once the button is sitting in the current controls bar. Also
+// re-homes it if YouTube has rebuilt the bar, so a stale placement corrects
+// itself instead of persisting for the rest of the page visit.
 function ensureButton() {
   if (!onWatchPage()) return false;
 
+  const controls = findControls();
+  if (!controls) return false;
+
   const existing = document.getElementById(BTN_ID);
-  if (existing && document.contains(existing)) return true;
-
-  const row = findActionRow();
-  if (row) {
-    row.appendChild(makeButton());
-    return true;
+  if (existing) {
+    if (existing.parentElement !== controls) controls.prepend(existing);
+  } else {
+    controls.prepend(makeButton());
   }
-  return false;
-}
-
-// Safety net: if the action row genuinely can't be found, mount just below the
-// title so a button always appears. Only used after the normal attempts fail.
-function injectFallback() {
-  if (document.getElementById(BTN_ID)) return;
-  const mount = findFallbackMount();
-  if (!mount) {
-    console.warn(LOG, "no mount point found — YouTube layout may have changed");
-    return;
-  }
-  const wrap = document.createElement("div");
-  wrap.style.margin = "8px 0 0";
-  wrap.appendChild(makeButton());
-  mount.prepend(wrap);
+  return true;
 }
 
 async function handleSaveClick(e) {
+  // The controls bar sits on the player, which treats a click as play/pause.
+  e.preventDefault();
+  e.stopPropagation();
+
   const btn = e.currentTarget;
   const video = getVideoEl();
   if (!video || !onWatchPage()) return;
@@ -128,9 +102,15 @@ async function handleSaveClick(e) {
   const channel = getChannel();
   const url = `https://www.youtube.com/watch?v=${videoId}&t=${timestamp}s`;
 
-  // Optional note. Cancel (null) aborts the whole save.
-  const note = window.prompt("Add a note for this moment (optional):", "");
-  if (note === null) return;
+  // Optional note. Cancel (null) aborts the whole save. Firefox cannot show a
+  // modal over a fullscreen video, so prompting there would drop the viewer
+  // out of fullscreen mid-video; save without a note instead and let them add
+  // one later from the Moments page ("Needs label" filters to exactly these).
+  let note = "";
+  if (!document.fullscreenElement) {
+    note = window.prompt("Add a note for this moment (optional):", "");
+    if (note === null) return;
+  }
 
   const moment = {
     id:
@@ -157,14 +137,15 @@ async function handleSaveClick(e) {
   }
 }
 
+// The button is icon-only in the controls bar, so confirmation is a brief
+// tint rather than a text swap. It lives inside the player, so this is visible
+// in fullscreen too.
 function flashSaved(btn) {
-  const label = btn.querySelector(".ytm-save-btn__label");
-  const original = label ? label.textContent : null;
   btn.classList.add("ytm-save-btn--done");
-  if (label) label.textContent = "Saved";
+  btn.title = "Moment saved";
   setTimeout(() => {
     btn.classList.remove("ytm-save-btn--done");
-    if (label && original !== null) label.textContent = original;
+    btn.title = "Save moment";
   }, 1300);
 }
 
@@ -180,11 +161,11 @@ const poll = setInterval(() => {
   }
   if (attempts >= MAX_ATTEMPTS) {
     clearInterval(poll);
-    injectFallback();
+    console.warn(LOG, "player controls not found — YouTube layout may have changed");
   }
 }, 500);
 
-// Re-add the button if YouTube re-renders and removes it.
+// Re-add or re-home the button if YouTube rebuilds the controls bar.
 const observer = new MutationObserver(() => ensureButton());
 observer.observe(document.documentElement, { childList: true, subtree: true });
 
@@ -193,3 +174,4 @@ window.addEventListener("yt-navigate-finish", () => {
   attempts = 0;
   ensureButton();
 });
+
