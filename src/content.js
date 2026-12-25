@@ -59,11 +59,14 @@ function makeButton() {
   btn.className = "ytm-save-btn ytp-button";
   btn.setAttribute("aria-label", "Save this moment");
   btn.title = "Save moment";
-  // A bookmark, not the extension's play-triangle logo: inside a video player
-  // a triangle reads as "play".
+  // The extension's own icon, kept in step with icons/icon.svg by hand.
   btn.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path fill="currentColor" d="M17 3H7a2 2 0 0 0-2 2v16l7-5 7 5V5a2 2 0 0 0-2-2z"/>' +
+    '<svg viewBox="0 0 96 96" aria-hidden="true">' +
+    '<rect width="96" height="96" rx="22" fill="#171A21"/>' +
+    '<rect x="20" y="60" width="56" height="4" rx="2" fill="#3A414D"/>' +
+    '<rect x="20" y="60" width="30" height="4" rx="2" fill="#FFB84D"/>' +
+    '<circle cx="50" cy="62" r="7" fill="#FFB84D"/>' +
+    '<path d="M40 20 L40 48 L64 34 Z" fill="#FFB84D"/>' +
     "</svg>";
   btn.addEventListener("click", handleSaveClick);
   return btn;

@@ -10,13 +10,12 @@
   padding: 0;
   border: none;
   background: none;
-  color: #fff;
   opacity: 0.9;
   cursor: pointer;
   vertical-align: top;
   transition:
     opacity 0.1s ease,
-    color 0.15s ease;
+    filter 0.15s ease;
 }
 .ytm-save-btn:hover {
   opacity: 1;
@@ -28,11 +27,13 @@
 .ytm-save-btn svg {
   width: 24px;
   height: 24px;
+  border-radius: 6px;
   flex: 0 0 auto;
 }
 
-/* Brief confirmation after a save. */
+/* Brief confirmation after a save. The icon has its own colours, so this
+   glows rather than recolouring it. */
 .ytm-save-btn--done {
-  color: #ffb84d;
   opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 184, 77, 0.9));
 }
