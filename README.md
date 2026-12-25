@@ -15,7 +15,7 @@ A lightweight browser extension for saving exact timestamps ("moments") from You
 
 ## Features
 
-- **Save moment** - adds a button to the action row under any YouTube video. Clicking it captures the current playback timestamp and lets you attach an optional note.
+- **Save moment** - adds a button to the video player's controls, next to autoplay. Clicking it captures the current playback timestamp and lets you attach an optional note. The note box is drawn inside the player, so it works in fullscreen too.
 - **Moments page** - click the toolbar icon to open a dedicated full-page view of everything you've saved, with:
   - Search across notes, video titles, and channel names
   - Pagination for large collections
@@ -53,7 +53,7 @@ Once installed, the extension icon appears in the toolbar. Click it at any time 
 ## Usage
 
 1. Go to any YouTube video (`youtube.com/watch?v=...`).
-2. Click **Save moment** below the video at the point you want to remember.
+2. Click **Save moment** in the player controls at the point you want to remember.
 3. Optionally add a note, then confirm.
 4. Click the extension's toolbar icon to view, search, edit, export, or delete your saved moments.
 
