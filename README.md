@@ -15,7 +15,7 @@ A lightweight browser extension for saving exact timestamps ("moments") from You
 
 ## Features
 
-- **Save moment** - adds a button to the video player's controls, next to autoplay. Clicking it captures the current playback timestamp and lets you attach an optional note. In fullscreen the moment is saved straight away without the prompt, since Firefox cannot show one over a fullscreen video — add the note later from the Moments page.
+- **Save moment** - adds a button to the video player's controls, next to autoplay. Clicking it captures the current playback timestamp and lets you attach an optional note. The note box is drawn inside the player, so it works in fullscreen too.
 - **Moments page** - click the toolbar icon to open a dedicated full-page view of everything you've saved, with:
   - Search across notes, video titles, and channel names
   - Pagination for large collections

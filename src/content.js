@@ -90,6 +90,87 @@ function ensureButton() {
   return true;
 }
 
+const DIALOG_ID = "ytm-note-dialog";
+
+// Asks for the note with our own dialog rather than window.prompt(). Firefox
+// cannot show a modal over a fullscreen video — it would drop the viewer out
+// of fullscreen — so this mounts inside #movie_player, which is the element
+// that goes fullscreen, and therefore works in both modes.
+// Resolves with the note, or null if cancelled.
+function askForNote() {
+  return new Promise((resolve) => {
+    const player = document.getElementById("movie_player") || document.body;
+    document.getElementById(DIALOG_ID)?.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = DIALOG_ID;
+    overlay.className = "ytm-dialog";
+
+    const box = document.createElement("div");
+    box.className = "ytm-dialog__box";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Add a note for this moment");
+
+    const label = document.createElement("label");
+    label.className = "ytm-dialog__label";
+    label.textContent = "Add a note for this moment (optional)";
+    label.htmlFor = "ytm-note-input";
+
+    const input = document.createElement("input");
+    input.className = "ytm-dialog__input";
+    input.id = "ytm-note-input";
+    input.type = "text";
+    input.autocomplete = "off";
+
+    const actions = document.createElement("div");
+    actions.className = "ytm-dialog__actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ytm-dialog__btn";
+    cancel.textContent = "Cancel";
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "ytm-dialog__btn ytm-dialog__btn--primary";
+    save.textContent = "Save";
+    actions.append(cancel, save);
+
+    box.append(label, input, actions);
+    overlay.append(box);
+    player.append(overlay);
+
+    const close = (value) => {
+      overlay.remove();
+      resolve(value);
+    };
+
+    // The player owns single-key shortcuts (space, k, f, m, arrows...), so
+    // every key pressed while typing has to stop here.
+    for (const type of ["keydown", "keyup", "keypress"]) {
+      overlay.addEventListener(type, (ev) => ev.stopPropagation());
+    }
+    overlay.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        close(input.value);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        close(null);
+      }
+    });
+    // Clicks must not reach the player either, or it toggles play/pause.
+    overlay.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (ev.target === overlay) close(null);
+    });
+
+    cancel.addEventListener("click", () => close(null));
+    save.addEventListener("click", () => close(input.value));
+
+    input.focus();
+  });
+}
+
 async function handleSaveClick(e) {
   // The controls bar sits on the player, which treats a click as play/pause.
   e.preventDefault();
@@ -105,15 +186,10 @@ async function handleSaveClick(e) {
   const channel = getChannel();
   const url = `https://www.youtube.com/watch?v=${videoId}&t=${timestamp}s`;
 
-  // Optional note. Cancel (null) aborts the whole save. Firefox cannot show a
-  // modal over a fullscreen video, so prompting there would drop the viewer
-  // out of fullscreen mid-video; save without a note instead and let them add
-  // one later from the Moments page ("Needs label" filters to exactly these).
-  let note = "";
-  if (!document.fullscreenElement) {
-    note = window.prompt("Add a note for this moment (optional):", "");
-    if (note === null) return;
-  }
+  // Optional note. Cancel (null) aborts the whole save. The timestamp above is
+  // already captured, so the note can be typed while the video plays on.
+  const note = await askForNote();
+  if (note === null) return;
 
   const moment = {
     id:
@@ -136,20 +212,28 @@ async function handleSaveClick(e) {
     flashSaved(btn);
   } catch (err) {
     console.error(LOG, "failed to save", err);
-    window.alert("Couldn't save this moment. Please try again.");
+    flashError(btn);
   }
 }
 
-// The button is icon-only in the controls bar, so confirmation is a brief
-// tint rather than a text swap. It lives inside the player, so this is visible
-// in fullscreen too.
-function flashSaved(btn) {
-  btn.classList.add("ytm-save-btn--done");
-  btn.title = "Moment saved";
+// The button is icon-only in the controls bar, so feedback is a brief glow
+// rather than a text swap. It lives inside the player, so this shows in
+// fullscreen too — unlike alert(), which Firefox will not display there.
+function flash(btn, cls, title, ms) {
+  btn.classList.add(cls);
+  btn.title = title;
   setTimeout(() => {
-    btn.classList.remove("ytm-save-btn--done");
+    btn.classList.remove(cls);
     btn.title = "Save moment";
-  }, 1300);
+  }, ms);
+}
+
+function flashSaved(btn) {
+  flash(btn, "ytm-save-btn--done", "Moment saved", 1300);
+}
+
+function flashError(btn) {
+  flash(btn, "ytm-save-btn--error", "Couldn't save this moment", 2500);
 }
 
 // ---- Injection lifecycle: poll early, observe for churn, handle SPA nav ----
