@@ -82,6 +82,12 @@ somewhere safe.
 ## Building a release
 
 ```
+npm install    # once, to fetch the dev tooling
 npm run lint   # validates manifest.json and source with web-ext
+npm test       # runs the Moments page test suite
 npm run build  # packages the extension into web-ext-artifacts/*.zip
 ```
+
+Tests run the real `moments.html` and `moments.js` in jsdom with a stubbed
+`browser` API, so they exercise the page as a user would. Both `lint` and
+`test` run on every pull request.
