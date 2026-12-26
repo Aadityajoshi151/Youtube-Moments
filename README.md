@@ -5,6 +5,10 @@
 
 [![Firefox Add-on](screenshots/firefox-badge.png)](https://addons.mozilla.org/en-US/firefox/addon/youtube-moments/)
 
+[![Build](https://img.shields.io/github/actions/workflow/status/Aadityajoshi151/Youtube-Moments/ci.yml?style=flat-square&logo=github&label=build)](https://github.com/Aadityajoshi151/Youtube-Moments/actions/workflows/ci.yml)
+[![Add-on version](https://img.shields.io/amo/v/youtube-moments?style=flat-square&logo=firefoxbrowser&logoColor=white&label=add-on)](https://addons.mozilla.org/en-US/firefox/addon/youtube-moments/)
+[![License](https://img.shields.io/github/license/Aadityajoshi151/Youtube-Moments?style=flat-square)](LICENSE)
+
 </div>
 
 A lightweight browser extension for saving exact timestamps ("moments") from YouTube videos and revisiting them later.
