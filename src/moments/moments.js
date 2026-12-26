@@ -115,9 +115,9 @@ function render() {
     showEmpty(
       "No moments yet",
       el("p", {}, [
-        "Pause any YouTube video and hit ",
+        "Open any YouTube video and hit ",
         el("code", { textContent: "Save moment" }),
-        " below it. Your saved points show up here.",
+        " in the player controls. Your saved points show up here.",
       ]),
     );
     return;
