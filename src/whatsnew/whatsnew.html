@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What's new — YouTube Moments</title>
+    <link rel="icon" href="../../icons/icon.svg" />
+    <link rel="stylesheet" href="whatsnew.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="head">
+        <img class="logo" src="../../icons/icon.svg" alt="" />
+        <div>
+          <h1>What's new</h1>
+          <p class="sub">YouTube Moments <span id="version"></span></p>
+        </div>
+      </header>
+
+      <!-- Newest first. Add a section here whenever the version is bumped. -->
+      <section class="release" data-version="1.2.0">
+        <h2>1.2.0</h2>
+        <ul>
+          <li>
+            <strong>Save moment moved into the player.</strong> It now sits in
+            the video controls next to autoplay, instead of below the video —
+            which also fixes the button occasionally appearing in the wrong
+            place. It works in fullscreen too.
+          </li>
+          <li>
+            <strong>The note box is drawn inside the player</strong>, so you can
+            add a note without leaving fullscreen.
+          </li>
+          <li>
+            <strong>Needs label filter.</strong> Show only the moments you saved
+            without a note, so they are easy to label later.
+          </li>
+          <li>
+            <strong>Clear the search box in one click</strong> with the new
+            cross button.
+          </li>
+          <li>
+            <strong>An "i" next to the saved count</strong> explains where your
+            moments are stored and what deletes them.
+          </li>
+        </ul>
+      </section>
+
+      <section class="release" data-version="1.1.0">
+        <h2>1.1.0</h2>
+        <ul>
+          <li>Play a random saved moment in a new tab.</li>
+          <li>
+            Choose how many moments to show per page (10, 25, 50 or all). Your
+            choice is remembered.
+          </li>
+          <li>Search now matches channel names as well as notes and titles.</li>
+          <li>The Moments page uses the full width of the window.</li>
+          <li>Copy, Share, Edit and Delete are colour-coded.</li>
+          <li>The footer shows the installed version.</li>
+        </ul>
+      </section>
+
+      <section class="release" data-version="1.0.0">
+        <h2>1.0.0</h2>
+        <ul>
+          <li>First release: save timestamps from YouTube videos with an optional note.</li>
+          <li>Browse, search, edit, share and delete them on the Moments page.</li>
+          <li>Export and import everything as JSON.</li>
+        </ul>
+      </section>
+
+      <footer class="foot">
+        <a id="openMoments" href="../moments/moments.html">Open my moments</a>
+        <a
+          href="https://github.com/Aadityajoshi151/Youtube-Moments/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Full changelog on GitHub</a
+        >
+      </footer>
+    </div>
+    <script src="whatsnew.js"></script>
+  </body>
+</html>
