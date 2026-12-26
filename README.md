@@ -33,7 +33,7 @@ A lightweight browser extension for saving exact timestamps ("moments") from You
 ![](screenshots/moments-no-content.png)
 _Moments screen (empty)_
 
-![](screenshots/save-button.png)
+![](screenshots/save-button.jpg)
 _Save moments button_
 
 ![](screenshots/moments-content.png)
